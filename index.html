@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="theme-color" content="#0d0d0d">
+<title>ЦИФРОВАЯ ЛОВУШКА — гигиена в интернете</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=IBM+Plex+Mono:wght@400;700&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --black:#0d0d0d; --paper:#f2efe6; --red:#e10600; --white:#ffffff;
+    --mono:'IBM Plex Mono', monospace; --disp:'Anton','Arial Black',sans-serif;
+    --heavy:'Archivo Black',sans-serif; --serif:'Playfair Display',serif;
+  }
+  html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+  body { background:var(--paper); color:var(--black); font-family:var(--mono); overflow-x:hidden; }
+
+  body::after {
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+  }
+
+  section { scroll-margin-top:90px; }
+
+  /* NAV */
+  nav {
+    position:fixed; top:0; left:0; width:100%; z-index:1000;
+    background:var(--black); color:var(--white);
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 20px; border-bottom:4px solid var(--red);
+  }
+  .logo { font-family:var(--heavy); font-size:16px; letter-spacing:1px; }
+  .logo b { color:var(--red); }
+  .nav-links { display:flex; gap:26px; list-style:none; }
+  .nav-links a { color:var(--white); text-decoration:none; font-size:12px; letter-spacing:2px; text-transform:uppercase; transition:color .25s; }
+  .nav-links a:hover { color:var(--red); }
+  .nav-tel { background:var(--red); color:var(--white); text-decoration:none; font-size:12px; font-weight:700; padding:10px 16px; letter-spacing:1px; transition:transform .2s, box-shadow .2s; }
+  .nav-tel:hover { transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--white); }
+
+  /* BURGER */
+  .burger {
+    display:none; width:44px; height:44px; background:transparent;
+    border:3px solid var(--white); cursor:pointer; position:relative; z-index:1001;
+    flex-shrink:0;
+  }
+  .burger span {
+    display:block; width:22px; height:3px; background:var(--white);
+    position:absolute; left:50%; transform:translateX(-50%);
+    transition:all .3s cubic-bezier(.68,-.55,.27,1.55);
+  }
+  .burger span:nth-child(1) { top:14px; }
+  .burger span:nth-child(2) { top:20px; }
+  .burger span:nth-child(3) { top:26px; }
+  .burger.active span:nth-child(1) { top:20px; transform:translateX(-50%) rotate(45deg); }
+  .burger.active span:nth-child(2) { opacity:0; }
+  .burger.active span:nth-child(3) { top:20px; transform:translateX(-50%) rotate(-45deg); }
+
+  .mobile-menu {
+    position:fixed; top:0; right:-100%; width:85%; max-width:360px; height:100vh;
+    background:var(--black); z-index:999; padding:90px 30px 30px;
+    transition:right .4s cubic-bezier(.2,.9,.3,1);
+    border-left:4px solid var(--red); overflow-y:auto;
+  }
+  .mobile-menu.active { right:0; }
+  .mobile-menu a {
+    display:block; color:var(--white); text-decoration:none;
+    font-family:var(--heavy); font-size:22px; letter-spacing:2px;
+    text-transform:uppercase; padding:18px 0; border-bottom:2px solid #222;
+    transition:color .2s, padding-left .2s;
+  }
+  .mobile-menu a:hover, .mobile-menu a:active { color:var(--red); padding-left:10px; }
+  .mobile-menu .m-tel {
+    display:block; margin-top:30px; background:var(--red); color:var(--white);
+    text-align:center; padding:18px; font-family:var(--heavy); font-size:16px;
+    letter-spacing:2px; text-decoration:none; border:3px solid var(--white);
+  }
+  .menu-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:998;
+    opacity:0; visibility:hidden; transition:opacity .3s, visibility .3s;
+  }
+  .menu-overlay.active { opacity:1; visibility:visible; }
+
+  .v-strip {
+    position:absolute; writing-mode:vertical-rl; font-size:11px; letter-spacing:3px;
+    color:var(--red); text-transform:uppercase; font-weight:700;
+  }
+
+  /* HERO */
+  .hero { background:var(--black); color:var(--white); min-height:100vh; position:relative; padding:110px 20px 50px; display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+  .hero-grid { max-width:1400px; margin:0 auto; width:100%; display:grid; grid-template-columns:1.4fr 1fr; gap:50px; align-items:center; position:relative; z-index:2; }
+  .hero h1 { font-family:var(--disp); text-transform:uppercase; line-height:.82; letter-spacing:-2px; }
+  .hero h1 .l1 { display:block; font-size:clamp(60px,10vw,150px); color:var(--white); }
+  .hero h1 .l2 { display:block; font-size:clamp(60px,10vw,150px); color:var(--red); margin-top:-10px; margin-left:40px; }
+  .hero-sub { margin-top:30px; font-size:14px; line-height:1.7; max-width:480px; color:#cfcfcf; }
+  .hero-sub b { color:var(--red); }
+  .hero-tag { display:inline-block; border:3px solid var(--red); color:var(--red); padding:6px 14px; font-size:11px; letter-spacing:3px; margin-bottom:24px; }
+  .hero-img { position:relative; border:4px solid var(--white); box-shadow:16px 16px 0 var(--red); }
+  .hero-img img { width:100%; height:520px; object-fit:cover; display:block; filter:grayscale(1) contrast(1.3) brightness(.75); }
+  .hero-img::after { content:''; position:absolute; inset:0; background:var(--red); mix-blend-mode:multiply; opacity:.25; pointer-events:none; }
+  .hero-img .num { position:absolute; top:-4px; left:-4px; background:var(--red); color:var(--white); font-family:var(--heavy); padding:8px 14px; font-size:20px; z-index:3; }
+
+  /* TICKER */
+  .ticker { background:var(--red); border-top:4px solid var(--black); border-bottom:4px solid var(--black); overflow:hidden; white-space:nowrap; }
+  .ticker-track { display:inline-block; padding:14px 0; animation:scroll 22s linear infinite; font-family:var(--heavy); font-size:20px; letter-spacing:2px; color:var(--black); }
+  .ticker-track span { margin:0 30px; }
+  @keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* SECTION HEADS */
+  .wrap { max-width:1400px; margin:0 auto; padding:100px 40px; }
+  .s-head { display:flex; align-items:baseline; gap:24px; margin-bottom:60px; flex-wrap:wrap; }
+  .s-num { font-family:var(--heavy); color:var(--red); font-size:20px; flex-shrink:0; }
+  .s-title { font-family:var(--disp); font-size:clamp(36px,6vw,72px); text-transform:uppercase; letter-spacing:-1px; line-height:.95; }
+  .s-title em { font-family:var(--serif); font-style:italic; text-transform:none; letter-spacing:0; font-size:.8em; color:var(--red); }
+  .s-line { flex:1; height:4px; background:var(--black); min-width:60px; }
+
+  /* INTRO */
+  .intro { background:var(--paper); border-bottom:4px solid var(--black); }
+  .intro-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:60px; }
+  .intro p { font-size:16px; line-height:1.8; margin-bottom:22px; font-family:var(--mono); }
+  .intro p b { background:var(--red); color:var(--white); padding:0 6px; }
+  .intro-box { background:var(--black); color:var(--white); padding:40px; border:4px solid var(--black); box-shadow:12px 12px 0 var(--red); align-self:start; }
+  .intro-box h3 { font-family:var(--disp); font-size:30px; text-transform:uppercase; color:var(--red); margin-bottom:20px; }
+  .intro-box li { list-style:none; padding:14px 0; border-bottom:1px solid #333; font-size:14px; display:flex; gap:12px; }
+  .intro-box li::before { content:'✕'; color:var(--red); font-weight:700; }
+
+  /* CARDS */
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:26px; }
+  .card { background:var(--white); border:4px solid var(--black); cursor:pointer; transition:transform .25s, box-shadow .25s, border-color .25s; position:relative; }
+  .card:hover { transform:translate(-4px,-4px); box-shadow:12px 12px 0 var(--red); border-color:var(--red); }
+  .card:active { transform:translate(2px,2px); box-shadow:4px 4px 0 var(--red); }
+  .img-box { position:relative; height:200px; background:var(--black) repeating-linear-gradient(45deg,#111 0 12px,#000 12px 24px); overflow:hidden; border-bottom:4px solid var(--black); }
+  .img-box img { width:100%; height:100%; object-fit:cover; filter:grayscale(1) contrast(1.25) brightness(.8); transition:filter .35s, transform .35s; }
+  .card:hover .img-box img { filter:grayscale(0) contrast(1.1); transform:scale(1.05); }
+  .card .tag { position:absolute; top:0; left:0; background:var(--red); color:var(--white); font-family:var(--heavy); padding:6px 12px; font-size:14px; z-index:2; }
+  .card-body { padding:24px; }
+  .card-body h4 { font-family:var(--disp); font-size:24px; text-transform:uppercase; margin-bottom:10px; letter-spacing:.5px; }
+  .card-body p { font-size:13px; line-height:1.6; color:#333; }
+  .card-body .more { margin-top:16px; font-size:11px; font-weight:700; letter-spacing:2px; color:var(--red); text-transform:uppercase; }
+
+  /* PSYCHOLOGY */
+  .psy { background:var(--black); color:var(--white); border-top:4px solid var(--black); }
+  .psy .s-title { color:var(--white); }
+  .psy-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0; border:4px solid var(--white); margin-bottom:70px; }
+  .psy-item { padding:34px; border-right:4px solid var(--white); transition:background .3s; }
+  .psy-item:last-child { border-right:none; }
+  .psy-item:hover, .psy-item:active { background:var(--red); }
+  .psy-item .n { font-family:var(--heavy); font-size:52px; color:var(--red); line-height:1; }
+  .psy-item:hover .n, .psy-item:active .n { color:var(--white); }
+  .psy-item h4 { font-family:var(--disp); font-size:22px; text-transform:uppercase; margin:14px 0 10px; }
+  .psy-item p { font-size:13px; line-height:1.6; color:#bbb; }
+  .psy-item:hover p, .psy-item:active p { color:var(--white); }
+
+  /* CHAT SIMULATOR */
+  .sim { display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:start; }
+  .sim-info h3 { font-family:var(--disp); font-size:clamp(28px,4vw,48px); text-transform:uppercase; line-height:1; margin-bottom:20px; }
+  .sim-info h3 span { color:var(--red); }
+  .sim-info p { font-size:14px; line-height:1.7; color:#bbb; margin-bottom:20px; }
+  .chat { background:var(--white); border:4px solid var(--white); box-shadow:14px 14px 0 var(--red); color:var(--black); }
+  .chat-head { background:var(--black); color:var(--white); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; font-size:12px; letter-spacing:2px; }
+  .chat-head .dot { width:10px; height:10px; background:var(--red); display:inline-block; margin-right:8px; }
+  .chat-body { padding:20px; min-height:340px; max-height:340px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; background:var(--paper); }
+  .msg { max-width:85%; background:var(--white); border:3px solid var(--black); padding:12px 16px; font-size:14px; line-height:1.5; position:relative; transform:translateY(14px); opacity:0; transition:all .4s cubic-bezier(.2,.9,.3,1.2); }
+  .msg.show { transform:translateY(0); opacity:1; }
+  .msg .who { font-size:10px; letter-spacing:2px; color:#888; margin-bottom:6px; text-transform:uppercase; }
+  .msg.flag { border-color:var(--red); }
+  .msg .rf { display:inline-block; margin-top:8px; background:var(--red); color:var(--white); font-size:10px; font-weight:700; letter-spacing:1px; padding:4px 8px; }
+  .msg.stop { background:var(--black); color:var(--white); border-color:var(--red); font-weight:700; max-width:100%; }
+  .chat-foot { display:flex; gap:0; border-top:4px solid var(--black); }
+  .chat-foot button { flex:1; padding:16px; background:var(--black); color:var(--white); border:none; font-family:var(--heavy); font-size:14px; letter-spacing:2px; cursor:pointer; transition:background .2s; min-height:56px; }
+  .chat-foot button:hover { background:var(--red); }
+  .chat-foot button:active { background:var(--red); }
+  .chat-foot button.reset { background:var(--white); color:var(--black); border-left:4px solid var(--black); }
+  .chat-foot button.reset:hover { background:var(--red); color:var(--white); }
+
+  /* CASES */
+  .cases { background:var(--paper); border-top:4px solid var(--black); }
+
+  /* LAW */
+  .law { background:var(--red); color:var(--white); border-top:4px solid var(--black); border-bottom:4px solid var(--black); }
+  .law .s-title { color:var(--white); }
+  .law-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; background:var(--black); border:4px solid var(--black); }
+  .law-cell { background:var(--red); padding:40px 24px; transition:background .3s; cursor:pointer; }
+  .law-cell:hover, .law-cell:active { background:var(--black); }
+  .law-cell .big { font-family:var(--disp); font-size:clamp(34px,4.5vw,58px); line-height:1; }
+  .law-cell .lbl { font-size:12px; letter-spacing:2px; text-transform:uppercase; margin-top:14px; opacity:.9; }
+
+  /* HYGIENE TABS */
+  .hyg { background:var(--paper); }
+  .tabs { display:flex; border:4px solid var(--black); margin-bottom:40px; background:var(--white); }
+  .tab-btn { flex:1; padding:18px; background:var(--white); border:none; border-right:4px solid var(--black); font-family:var(--heavy); font-size:14px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; transition:background .25s, color .25s; min-height:56px; }
+  .tab-btn:last-child { border-right:none; }
+  .tab-btn:hover { background:var(--black); color:var(--white); }
+  .tab-btn:active { background:var(--red); color:var(--white); }
+  .tab-btn.active { background:var(--red); color:var(--white); }
+  .tab-content { display:none; animation:fade .45s cubic-bezier(.2,.8,.3,1); }
+  .tab-content.active { display:block; }
+  @keyframes fade { from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)} }
+  .check { display:block; border:4px solid var(--black); background:var(--white); padding:18px 20px; margin-bottom:14px; cursor:pointer; transition:transform .2s, box-shadow .2s; }
+  .check:hover { transform:translate(-3px,-3px); box-shadow:8px 8px 0 var(--red); }
+  .check:active { transform:translate(1px,1px); box-shadow:3px 3px 0 var(--red); }
+  .check input { display:none; }
+  .check .row { display:flex; align-items:center; gap:16px; font-size:15px; }
+  .check .box { width:26px; height:26px; border:4px solid var(--black); flex-shrink:0; position:relative; transition:background .2s; }
+  .check .box::after { content:'✕'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--white); font-weight:900; opacity:0; transition:opacity .2s; }
+  .check input:checked + .row .box { background:var(--red); border-color:var(--red); }
+  .check input:checked + .row .box::after { opacity:1; }
+  .check input:checked + .row .txt { text-decoration:line-through; color:#999; }
+
+  /* QUOTE */
+  .quote { background:var(--black); color:var(--white); text-align:center; padding:110px 30px; }
+  .quote p { font-family:var(--serif); font-style:italic; font-size:clamp(24px,4vw,44px); line-height:1.4; max-width:900px; margin:0 auto; }
+  .quote p span { color:var(--red); }
+  .quote .who { font-family:var(--mono); font-style:normal; font-size:12px; letter-spacing:3px; color:#888; margin-top:30px; text-transform:uppercase; }
+
+  /* CTA */
+  .cta { background:var(--red); color:var(--white); text-align:center; padding:90px 30px; border-top:4px solid var(--black); }
+  .cta h2 { font-family:var(--disp); font-size:clamp(30px,5.5vw,64px); text-transform:uppercase; line-height:1; margin-bottom:24px; }
+  .cta p { font-size:15px; max-width:640px; margin:0 auto 40px; line-height:1.7; }
+  .cta-btns { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+  .cta-btn { background:var(--black); color:var(--white); text-decoration:none; font-family:var(--heavy); font-size:16px; letter-spacing:1px; padding:20px 36px; border:4px solid var(--white); box-shadow:8px 8px 0 var(--white); transition:transform .2s, box-shadow .2s; min-height:60px; display:inline-flex; align-items:center; }
+  .cta-btn:hover { transform:translate(4px,4px); box-shadow:2px 2px 0 var(--white); }
+  .cta-btn:active { transform:translate(2px,2px); box-shadow:4px 4px 0 var(--white); }
+
+  footer { background:var(--black); color:#999; text-align:center; padding:40px 20px; font-size:12px; line-height:2; letter-spacing:1px; }
+  footer b { color:var(--red); }
+
+  /* MODAL */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.9); display:flex; align-items:center; justify-content:center; z-index:2000; padding:20px; opacity:0; visibility:hidden; transition:opacity .35s, visibility .35s; }
+  .modal-overlay.active { opacity:1; visibility:visible; }
+  .modal { background:var(--paper); max-width:680px; width:100%; max-height:84vh; overflow-y:auto; border:4px solid var(--black); box-shadow:18px 18px 0 var(--red); transform:translateY(30px) scale(.95); transition:transform .4s cubic-bezier(.2,.9,.3,1.1); }
+  .modal-overlay.active .modal { transform:translateY(0) scale(1); }
+  .modal-head { background:var(--black); color:var(--white); padding:22px 28px; display:flex; justify-content:space-between; align-items:center; border-bottom:4px solid var(--red); position:sticky; top:0; }
+  .modal-head h3 { font-family:var(--disp); font-size:24px; text-transform:uppercase; letter-spacing:1px; }
+  .modal-x { background:var(--red); color:var(--white); border:none; width:42px; height:42px; font-size:20px; font-weight:900; cursor:pointer; transition:transform .2s; flex-shrink:0; }
+  .modal-x:hover { transform:rotate(90deg); }
+  .modal-body { padding:30px; }
+  .modal-body p { font-size:15px; line-height:1.7; margin-bottom:16px; }
+  .modal-body li { font-size:14px; line-height:1.6; margin:0 0 10px 20px; }
+  .modal-body b { color:var(--red); }
+  .modal-body .note { background:var(--black); color:var(--white); padding:18px; border-left:6px solid var(--red); font-size:14px; line-height:1.6; }
+
+  /* REVEAL */
+  .rv { opacity:0; transform:translateY(36px); transition:opacity .7s cubic-bezier(.2,.8,.3,1), transform .7s cubic-bezier(.2,.8,.3,1); }
+  .rv.vis { opacity:1; transform:none; }
+
+  /* ============ MOBILE ============ */
+  @media (max-width:900px) {
+    .nav-links, .nav-tel { display:none !important; }
+    .burger { display:block; }
+
+    .hero { padding:90px 20px 50px; min-height:auto; }
+    .hero-grid { grid-template-columns:1fr; gap:30px; }
+    .hero h1 .l2 { margin-left:10px; }
+    .hero-img img { height:280px; }
+    .hero-img { box-shadow:10px 10px 0 var(--red); }
+    .v-strip { display:none; }
+
+    .wrap { padding:60px 20px; }
+    .s-head { margin-bottom:40px; gap:14px; }
+    .s-num { font-size:16px; }
+    .s-line { display:none; }
+
+    .intro-grid { grid-template-columns:1fr; gap:30px; }
+    .intro-box { padding:24px; box-shadow:8px 8px 0 var(--red); }
+    .intro-box h3 { font-size:24px; }
+
+    .cards { grid-template-columns:1fr; gap:20px; }
+    .img-box { height:180px; }
+
+    .psy-grid { grid-template-columns:1fr; margin-bottom:40px; }
+    .psy-item { border-right:none; border-bottom:4px solid var(--white); padding:26px; }
+    .psy-item:last-child { border-bottom:none; }
+
+    .sim { grid-template-columns:1fr; gap:30px; }
+    .chat-body { min-height:280px; max-height:40vh; }
+    .chat { box-shadow:10px 10px 0 var(--red); }
+
+    .law-grid { grid-template-columns:1fr 1fr; }
+    .law-cell { padding:28px 18px; }
+    .law-cell .big { font-size:42px; }
+
+    .tabs { flex-direction:column; }
+    .tab-btn { border-right:none; border-bottom:4px solid var(--black); }
+    .tab-btn:last-child { border-bottom:none; }
+
+    .quote { padding:70px 20px; }
+
+    .cta { padding:60px 20px; }
+    .cta-btns { flex-direction:column; gap:14px; }
+    .cta-btn { width:100%; justify-content:center; }
+
+    .modal { max-height:92vh; box-shadow:10px 10px 0 var(--red); }
+    .modal-head { padding:18px 20px; }
+    .modal-head h3 { font-size:20px; }
+    .modal-body { padding:22px; }
+
+    .ticker-track { font-size:16px; }
+  }
+
+  @media (max-width:480px) {
+    .hero h1 .l1, .hero h1 .l2 { font-size:56px; }
+    .hero-tag { font-size:10px; padding:5px 10px; letter-spacing:2px; }
+    .hero-sub { font-size:13px; }
+    .s-title { font-size:34px; }
+    .intro p { font-size:15px; }
+    .card-body h4 { font-size:22px; }
+    .psy-item .n { font-size:42px; }
+    .check .row { font-size:14px; }
+    .cta h2 { font-size:28px; }
+  }
+
+  @media (max-width:360px) {
+    .hero h1 .l1, .hero h1 .l2 { font-size:48px; }
+    .logo { font-size:14px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">ЦИФРОВАЯ<b>//</b>ЛОВУШКА</div>
+  <ul class="nav-links">
+    <li><a href="#platforms">Площадки</a></li>
+    <li><a href="#psy">Психология</a></li>
+    <li><a href="#cases">Кейсы</a></li>
+    <li><a href="#law">Закон</a></li>
+    <li><a href="#hyg">Гигиена</a></li>
+  </ul>
+  <a href="tel:88002225555" class="nav-tel">8-800-222-55-55</a>
+  <button class="burger" id="burger" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="menu-overlay" id="menuOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#platforms">Площадки</a>
+  <a href="#psy">Психология</a>
+  <a href="#cases">Кейсы</a>
+  <a href="#law">Закон</a>
+  <a href="#hyg">Гигиена</a>
+  <a href="tel:88002225555" class="m-tel">📞 8-800-222-55-55</a>
+</div>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="v-strip" style="left:14px; top:120px;">АНТИТЕРРОР · ПРОЕКТ 2026 · ЮРИСПРУДЕНЦИЯ</div>
+  <div class="v-strip" style="right:14px; bottom:120px; color:var(--white);">DISCORD / TELEGRAM / 4CHAN / ИГРЫ</div>
+  <div class="hero-grid">
+    <div>
+      <span class="hero-tag">МИНИ-ПРОЕКТ · РАДИКАЛИЗАЦИЯ И ВЕРБОВКА</span>
+      <h1><span class="l1">ЦИФРОВАЯ</span><span class="l2">ЛОВУШКА</span></h1>
+      <p class="hero-sub">Пока ты листаешь ленту или играешь в онлайн-игру, за твоим цифровым следом наблюдают <b>не алгоритмы рекламы, а люди с совсем другими целями</b>. Терроризм переехал из подвалов прямо в твой телефон.</p>
+    </div>
+    <div class="hero-img">
+      <span class="num">01</span>
+      <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=1200&auto=format&fit=crop" alt="" onerror="this.remove()">
+    </div>
+  </div>
+</header>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>ВЕРБОВКА — НЕ СТРАШИЛКА ИЗ НОВОСТЕЙ</span><span>◆</span><span>ЭТО РЕАЛЬНОСТЬ ПРАВООХРАНИТЕЛЬНЫХ ОРГАНОВ КАЖДЫЙ ДЕНЬ</span><span>◆</span><span>СТ. 205.1 УК РФ — ОТВЕТСТВЕННОСТЬ С 14 ЛЕТ</span><span>◆</span>
+    <span>ВЕРБОВКА — НЕ СТРАШИЛКА ИЗ НОВОСТЕЙ</span><span>◆</span><span>ЭТО РЕАЛЬНОСТЬ ПРАВООХРАНИТЕЛЬНЫХ ОРГАНОВ КАЖДЫЙ ДЕНЬ</span><span>◆</span><span>СТ. 205.1 УК РФ — ОТВЕТСТВЕННОСТЬ С 14 ЛЕТ</span><span>◆</span>
+  </div>
+</div>
+
+<!-- INTRO -->
+<section class="intro">
+  <div class="wrap">
+    <div class="s-head rv"><span class="s-num">02 /</span><h2 class="s-title">Обратная <em>сторона</em> медали</h2><div class="s-line"></div></div>
+    <div class="intro-grid">
+      <div class="rv">
+        <p>Мы привыкли думать, что интернет — это наше <b>личное пространство</b>. Здесь мы играем, общаемся и знакомимся. Но вербовщики — это часто такие же ребята, которые отлично понимают психологию зумеров.</p>
+        <p>Они не ждут, пока ты сам придёшь к ним. Они <b>активно ищут жертв</b> в комментариях, игровых чатах и форумах. Вербовщик никогда не начнёт с призыва «иди взрывай» — он начнёт с дружбы.</p>
+        <p>Разберём, как это работает, где именно происходит вербовка и как защитить себя и своих близких.</p>
+      </div>
+      <div class="intro-box rv">
+        <h3>Что ты узнаешь</h3>
+        <ul>
+          <li>Где вербуют: Discord, Telegram, 4chan, игры</li>
+          <li>Почему мишень — именно подростки</li>
+          <li>Как выглядит «груминг» по шагам</li>
+          <li>Реальные дела ФСБ и НАК</li>
+          <li>Статьи УК и ответственность с 14 лет</li>
+          <li>Алгоритм защиты: красные флаги</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORMS -->
+<section class="hyg" id="platforms">
+  <div class="wrap">
+    <div class="s-head rv"><span class="s-num">03 /</span><h2 class="s-title">Площадки <em>вербовки</em></h2><div class="s-line"></div></div>
+    <div class="cards">
+      <div class="card rv" data-modal="discord">
+        <div class="img-box"><span class="tag">01</span><img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=900&auto=format&fit=crop" alt="" onerror="this.remove()"></div>
+        <div class="card-body"><h4>Discord</h4><p>Серверы, закрытые голосовые каналы, ЛС — идеальная структура для изолированных ячеек.</p><div class="more">Подробнее →</div></div>
+      </div>
+      <div class="card rv" data-modal="telegram">
+        <div class="img-box"><span class="tag">02</span><img src="https://images.unsplash.com/photo-1555949963-ff9fe0c702eb?q=80&w=900&auto=format&fit=crop" alt="" onerror="this.remove()"></div>
+        <div class="card-body"><h4>Telegram</h4><p>Шифрование, каналы, боты. Через них распространяют инструкции и манифесты.</p><div class="more">Подробнее →</div></div>
+      </div>
+      <div class="card rv" data-modal="4chan">
+        <div class="img-box"><span class="tag">03</span><img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=900&auto=format&fit=crop" alt="" onerror="this.remove()"></div>
+        <div class="card-body"><h4>4chan и имиджборды</h4><p>«Дикий запад» интернета. Полная анонимность и шок-контент как точка входа.</p><div class="more">Подробнее →</div></div>
+      </div>
+      <div class="card rv" data-modal="games">
+        <div class="img-box"><span class="tag">04</span><img src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=900&auto=format&fit=crop" alt="" onerror="this.remove()"></div>
+        <div class="card-body"><h4>Онлайн-игры</h4><p>Minecraft, Counter-Strike, шутеры: чат игры → голосовой Discord → «реальные квесты».</p><div class="more">Подробнее →</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PSYCHOLOGY -->
+<section class="psy" id="psy">
+  <div class="wrap">
+    <div class="s-head rv"><span class="s-num">04 /</span><h2 class="s-title">Почему <em>мишень</em> — подростки?</h2><div class="s-line"></div></div>
+    <div class="psy-grid rv">
+      <div class="psy-item"><div class="n">01</div><h4>Поиск идентичности</h4><p>В 14–17 лет хочется чувствовать себя частью чего-то важного и великого. Вербовщик предлагает «миссию».</p></div>
+      <div class="psy-item"><div class="n">02</div><h4>Бунт</h4><p>Протест против родителей, школы, системы. «Реальная борьба» вместо скучных уроков.</p></div>
+      <div class="psy-item"><div class="n">03</div><h4>Одиночество</h4><p>Если в реале нет друзей, а в Discord «старший товарищ» говорит: «Ты особенный» — это мощный крючок.</p></div>
+    </div>
+    <div class="sim">
+      <div class="sim-info rv">
+        <h3>Как это <span>выглядит</span><br>на самом деле</h3>
+        <p>Это называется <b style="color:var(--red)">груминг</b> или социальная инженерия. Сначала — дружба и доверие. Потом — тайна. И только затем — «задание». Нажимай «Дальше» и смотри, как обычный чат превращается в ловушку.</p>
+      </div>
+      <div class="chat rv">
+        <div class="chat-head"><span><span class="dot"></span>НЕЗНАКОМЕЦ · 12 сообщений</span><span>● В СЕТИ</span></div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="chat-foot">
+          <button id="nextMsg">→ ДАЛЬШЕ</button>
+          <button class="reset" id="resetMsg">СБРОС</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASES -->
+<section class="cases" id="cases">
+  <div class="wrap">
+    <div class="s-head rv"><span class="s-num">05 /</span><h2 class="s-title">Реальные <em>кейсы</em></h2><div class="s-line"></div></div>
+    <div class="cards">
+      <div class="card rv" data-modal="case1">
+        <div class="img-box"><span class="tag">ДЕЛО</span><img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?q=80&w=900&auto=format&fit=crop" alt="" onerror="this.remove()"></div>
+        <div class="card-body"><h4>Школьные ячейки</h4><p>2020–2021. Чаты в Telegram и Discord под маской «патриотических клубов». Крым, Краснодар, Москва.</p><div class="more">Подробнее →</div></div>
+      </div>
+      <div class="card rv" data-modal="case2">
+        <div class="img-box"><span class="tag">НАК</span><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=900&auto=format&fit=crop" alt="" onerror="this.remove()"></div>
+        <div class="card-body"><h4>Вербовка через игры</h4><p>Данные Национального антитеррористического комитета: от «катки» до реальных преступлений.</p><div class="more">Подробнее →</div></div>
+      </div>
+      <div class="card rv" data-modal="case3">
+        <div class="img-box"><span class="tag">ФСБ</span><img src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=900&auto=format&fit=crop" alt="" onerror="this.remove()"></div>
+        <div class="card-body"><h4>Ячейка в Дагестане</h4><p>Взрослый вербовщик склонял подростков к нападениям на объекты МВД и школу в Махачкале.</p><div class="more">Подробнее →</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LAW -->
+<section class="law" id="law">
+  <div class="wrap">
+    <div class="s-head rv"><span class="s-num">06 /</span><h2 class="s-title">«Мне нет 18 —<br>ничего не будет»</h2><div class="s-line" style="background:var(--white)"></div></div>
+    <p class="rv" style="font-size:16px; max-width:700px; margin-bottom:40px; line-height:1.7;">Это <b style="background:var(--black); padding:0 6px;">опасное заблуждение</b>. Террористическим организациям нужны «расходники» — им не важно, что будет с тобой после. Их цель — использовать твою энергию и отсутствие опыта.</p>
+    <div class="law-grid rv">
+      <div class="law-cell" data-modal="l1"><div class="big">205.1</div><div class="lbl">УК РФ · Содействие террористической деятельности, вербовка</div></div>
+      <div class="law-cell" data-modal="l2"><div class="big">205.2</div><div class="lbl">УК РФ · Публичные призывы к терроризму</div></div>
+      <div class="law-cell" data-modal="l3"><div class="big">14</div><div class="lbl">ЛЕТ — возраст уголовной ответственности</div></div>
+      <div class="law-cell" data-modal="l4"><div class="big">35-ФЗ</div><div class="lbl">О противодействии терроризму · база антитеррора РФ</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HYGIENE -->
+<section class="hyg" id="hyg">
+  <div class="wrap">
+    <div class="s-head rv"><span class="s-num">07 /</span><h2 class="s-title">Цифровая <em>гигиена</em></h2><div class="s-line"></div></div>
+    <div class="tabs rv">
+      <button class="tab-btn active" data-tab="flags">🚩 Красные флаги</button>
+      <button class="tab-btn" data-tab="rules">Правила гигиены</button>
+      <button class="tab-btn" data-tab="act">Что делать</button>
+    </div>
+
+    <div class="tab-content active" id="flags">
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Новый «друг» быстро переводит разговор на политику, религию или ненависть</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Просит хранить тайну от родителей: «они не поймут»</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Говорит «ты особенный, остальные не понимают суть»</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Предлагает лёгкие деньги за «простое задание» (сфоткать здание, передать пакет)</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Торопит с решением, давит, шантажирует</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Отрезает от семьи и друзей: «только мы тебя понимаем»</span></span></label>
+    </div>
+
+    <div class="tab-content" id="rules">
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Не принимай заявки в друзья от незнакомцев с пустыми профилями</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Не переходи по подозрительным ссылкам</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Закрой профили в соцсетях, не публикуй адрес, школу, геолокацию</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Помни: алгоритмы создают «информационный пузырь» — один просмотр радикального видео подсовывает сотни таких же</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Обсуждай странные сообщения с близкими — молчание помогает только вербовщику</span></span></label>
+    </div>
+
+    <div class="tab-content" id="act">
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Не вступай в дискуссию и не объясняй свою позицию</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Сделай скриншот переписки — это поможет следствию</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Заблокируй контакт во всех мессенджерах</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Расскажи родителям, школьному психологу или учителю. Это не предательство — это спасение</span></span></label>
+      <label class="check"><input type="checkbox"><span class="row"><span class="box"></span><span class="txt">Позвони на горячую линию ФСБ: 8 (800) 222-55-55 или 112</span></span></label>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<section class="quote">
+  <p class="rv">«Настоящая сила не в том, чтобы слепо следовать приказам из интернета, а в том, чтобы иметь <span>своё мнение</span> и защищать свои границы.»</p>
+  <div class="who rv">— ИЗ СКРИПТА ПРОЕКТА · 2026</div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <h2 class="rv">Слишком хорошее или<br>слишком секретное? Это ловушка.</h2>
+  <p class="rv">Интернет — это инструмент. Он может дать знания, а может отнять будущее. Выбор за каждым из нас. Будь внимателен. Будь критичен.</p>
+  <div class="cta-btns rv">
+    <a href="tel:88002225555" class="cta-btn">📞 ФСБ · 8-800-222-55-55</a>
+    <a href="tel:112" class="cta-btn">112 · ЭКСТРЕННЫЕ СЛУЖБЫ</a>
+  </div>
+</section>
+
+<footer>
+  <p>ИНДИВИДУАЛЬНЫЙ ПРОЕКТ ПО ОБЩЕСТВОЗНАНИЮ · 2026</p>
+  <p>ТЕМА: <b>ПРАВОВЫЕ ОСНОВЫ ПРОТИВОДЕЙСТВИЯ ТЕРРОРИЗМУ В РФ</b></p>
+  <p>РОГАТНЕВА В.М. · ВОЛКОВА В.И. · ГРУППА 108-Ю-26 · РУК. КЛЕНКОВА А.М.</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="mTitle"></h3><button class="modal-x" id="mX">✕</button></div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+/* BURGER MENU */
+const burger=document.getElementById('burger'),
+      menu=document.getElementById('mobileMenu'),
+      overlay=document.getElementById('menuOverlay');
+function openMenu(){burger.classList.add('active');menu.classList.add('active');overlay.classList.add('active');document.body.style.overflow='hidden';}
+function closeMenu(){burger.classList.remove('active');menu.classList.remove('active');overlay.classList.remove('active');document.body.style.overflow='';}
+burger.addEventListener('click',()=>menu.classList.contains('active')?closeMenu():openMenu());
+overlay.addEventListener('click',closeMenu);
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+
+/* MODALS */
+const D = {
+  discord:{t:'Discord',b:`<p>Изначально создан для геймеров. Но его структура — <b>серверы, закрытые голосовые каналы, личные сообщения</b> — идеальна для создания изолированных ячеек.</p><p>Вербовщик может создать сервер с безобидным названием вроде «Фанаты фильмов с Джонни Деппом» или «Обсуждение истории», а внутри вести радикальную пропаганду.</p><div class="note">🚩 Красный флаг: сервер с «закрытым голосованием», где админ просит не рассказывать о нём никому.</div>`},
+  telegram:{t:'Telegram',b:`<p>Мессенджер с шифрованием. Здесь легко создавать каналы, которые <b>сложно заблокировать мгновенно</b>.</p><p>Через ботов и чаты распространяются инструкции и манифесты. Вербовщик настойчиво зовёт тебя из ВК или игры «в личку, там удобнее».</p><div class="note">🚩 Красный флаг: перевод общения в зашифрованный чат с требованием секретности.</div>`},
+  '4chan':{t:'4chan и имиджборды',b:`<p><b>«Дикий запад» интернета</b> — полная анонимность. Там выкладывают самый радикальный контент, который служит точкой входа.</p><p>Но важный нюанс: там <b>не создаются целые армии</b> — это миф. 4chan — это хаос, там невозможно устойчивое «движение». Опасность в другом: это гигантская свалка радикальных идей.</p><p>Подросток находит там инструкцию или манифест, а затем приносит идею в информационный пузырь — в Telegram или Discord. <b>Именно в закрытых чатах и рождаются реальные преступные группы.</b></p><p>Почему это работает? Подростковая психика требует сильных эмоциональных стимулов. В условиях информационной пресыщенности обычный контент кажется скучным — возникает тяга к шок-контенту. 4chan даёт «оружие» в виде идей, а мессенджеры — «руки» для исполнения.</p>`},
+  games:{t:'Онлайн-игры',b:`<p>Вербовка идёт через чаты в <b>Minecraft, Counter-Strike и других шутерах</b>.</p><p>Схема: в чате игры к подростку подходит «игрок» → вместе играют и общаются в голосовом Discord → разговор уходит от игры к жизни и политике → вербовщик жалуется на «несправедливость» и предлагает «реальные квесты» за деньги или статус в группе.</p><div class="note">⚠️ В реальности эти «квесты» — сбор информации о местах массового скопления людей или изготовление взрывчатки.</div>`},
+  case1:{t:'«Школьные ячейки» (2020–2021)',b:`<p>В нескольких регионах России — <b>Крым, Краснодарский край, Москва</b> — были раскрыты группы школьников.</p><p>Организаторы (часто взрослые, находящиеся за границей или в других регионах) создавали чаты в Telegram и Discord, маскируясь под «патриотические клубы» или «общества справедливости».</p><p>Детям говорили: «Вокруг коррупция, власть плохая, давайте наведем порядок». Сначала просили просто <b>скинуть фото здания полиции или администрации</b> («просто посмотреть»). Потом присылали инструкции, как сделать «коктейль Молотова» из подручных средств.</p><p>Когда дело дошло до реальных попыток поджогов и планирования нападений, вмешалась ФСБ. Возбудили дела по <b>ст. 205.1</b> (содействие террористической деятельности) и <b>ст. 205.2</b> (призывы к терроризму).</p><div class="note">Суды показали: организаторы методично ломали психику детей месяцами.</div>`},
+  case2:{t:'Вербовка через игры (данные НАК)',b:`<p>Национальный антитеррористический комитет неоднократно сообщал о пресечении каналов вербовки через онлайн-игры.</p><p>Схема описана в карточке «Онлайн-игры»: от голосового чата в шутере до «реальных квестов» за деньги.</p><p><b>Официальная реакция:</b> Роскомнадзор блокирует тысячи таких ресурсов ежегодно. Но они появляются снова под другими названиями.</p><div class="note">Поэтому защита — не только в блокировках, а в твоём критическом мышлении.</div>`},
+  case3:{t:'Ячейка в Дагестане',b:`<p>Следствие установило: в апреле 2023 года обвиняемый вступил в запрещённую радикальную исламистскую группировку.</p><p>Дальше он склонял знакомых к участию в ячейке, <b>включая подростков</b>. В августе 2023 года в посёлке Новый Сулак и Кизилюрте он лично убеждал двух несовершеннолетних и одного взрослого подготовить вооружённые нападения и взрывы против объектов системы МВД.</p><p>Суд квалифицировал это как покушение на создание террористического сообщества и подготовку к теракту, включая планирование атаки в одной из школ Махачкалы.</p>`},
+  l1:{t:'Ст. 205.1 УК РФ',b:`<p><b>Содействие террористической деятельности:</b> вербовка, вооружение, обучение и использование террористов; финансирование; информационное пособничество.</p><p>Именно по этой статье проходят и подростки, которые «просто сфоткали здание» или «просто передали пакетик» по указанию куратора.</p>`},
+  l2:{t:'Ст. 205.2 УК РФ',b:`<p><b>Публичные призывы к осуществлению террористической деятельности</b> или оправдание терроризма в интернете.</p><p>Неудачный «розыгрыш» или репост может стоить свободы. Закон за вербовку формально есть, но поймать куратора за VPN-экраном сложно — а вот исполнителя «по эту сторону» ловят быстро.</p>`},
+  l3:{t:'Ответственность с 14 лет',b:`<p>Уголовная ответственность за террористические статьи наступает <b>с 14 лет</b>.</p><p>И дело не только в тюрьме. Это клеймо на всю жизнь, принудительное лечение, потеря будущего. Террористическим организациям нужны «расходники» — им не важно, что будет с тобой после.</p>`},
+  l4:{t:'ФЗ-35 «О противодействии терроризму»',b:`<p>Ключевой закон от 06.03.2006 № 35-ФЗ: принципы антитеррора, режим КТО, полномочия спецслужб, компенсации пострадавшим, порядок признания организаций террористическими.</p><p>Базируется на <b>приоритете профилактики</b> — поэтому цифровая гигиена и самообразование не менее важны, чем работа спецслужб.</p>`}
+};
+const modal=document.getElementById('modal'),mT=document.getElementById('mTitle'),mB=document.getElementById('mBody');
+document.querySelectorAll('[data-modal]').forEach(el=>el.addEventListener('click',()=>{
+  const d=D[el.dataset.modal]; if(!d)return; mT.textContent=d.t; mB.innerHTML=d.b;
+  modal.classList.add('active'); document.body.style.overflow='hidden';
+}));
+const closeM=()=>{modal.classList.remove('active'); document.body.style.overflow='';};
+document.getElementById('mX').onclick=closeM;
+modal.onclick=e=>{if(e.target===modal)closeM();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM();});
+
+/* TABS */
+document.querySelectorAll('.tab-btn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); document.getElementById(b.dataset.tab).classList.add('active');
+});
+
+/* CHAT SIMULATOR */
+const MSGS=[
+ {w:'Незнакомец',x:'Привет! Видел тебя в катке, ты реально хорошо стреляешь 😎',f:null},
+ {w:'Незнакомец',x:'Слушай, тут все лицемеры, а ты нормальный. Тебя как вообще зовут?',f:'Изоляция: «все против тебя, только я свой»'},
+ {w:'Незнакомец',x:'Ты особенный. Только ты понимаешь суть мира. Давай в личку, тут неудобно',f:'Лесть + перенос в закрытый чат'},
+ {w:'Незнакомец',x:'То, что я скину — никому. Даже родителям. Они не поймут',f:'Тайна от близких — ГЛАВНЫЙ красный флаг'},
+ {w:'Незнакомец',x:'Есть лёгкий квест: сфоткать здание полиции / передать пакетик. 15к на карту',f:'«Лёгкие деньги» за противоправное действие'},
+ {w:'Незнакомец',x:'Это не преступление, просто «посмотреть». Все так начинают',f:'Минимизация: ст. 205.1 УК РФ — уже с 14 лет'},
+ {w:'ТЫ',x:'СТОП. Это вербовка. Скриншот → блокировка → рассказать взрослым → 8-800-222-55-55',f:null,stop:true}
+];
+const chatBody=document.getElementById('chatBody');
+let idx=0;
+function addMsg(){
+  if(idx>=MSGS.length)return;
+  const m=MSGS[idx++];
+  const d=document.createElement('div');
+  d.className='msg'+(m.flag?' flag':'')+(m.stop?' stop':'');
+  d.innerHTML=`<div class="who">${m.w}</div>${m.x}${m.f?`<div class="rf">🚩 ${m.f}</div>`:''}`;
+  chatBody.appendChild(d);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('show')));
+  chatBody.scrollTop=chatBody.scrollHeight;
+  if(idx>=MSGS.length)document.getElementById('nextMsg').textContent='✓ КОНЕЦ';
+}
+document.getElementById('nextMsg').onclick=addMsg;
+document.getElementById('resetMsg').onclick=()=>{chatBody.innerHTML='';idx=0;document.getElementById('nextMsg').textContent='→ ДАЛЬШЕ';};
+
+/* REVEAL */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
